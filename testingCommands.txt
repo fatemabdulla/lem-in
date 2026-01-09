@@ -1,0 +1,11 @@
+## copy paste these commands in the terminal for testing.
+
+go run . test-files/example01.txt
+go run . test-files/example02.txt
+go run . test-files/example03.txt
+go run . test-files/example04.txt
+go run . test-files/example05.txt
+go run . test-files/example06.txt
+go run . test-files/example07.txt
+go run . test-files/bad-example-01.txt
+go run . test-files/bad-example.txt
