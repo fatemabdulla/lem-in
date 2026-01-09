@@ -1,0 +1,36 @@
+package utils
+
+import (
+	"fmt"
+	"os"
+	"strings"
+)
+
+func ParseInput(args []string) {
+	//fileExist := false 
+	// var inputFile string
+
+	if len(args) != 2 {
+		printUsage()
+	}
+	inputFile := args[1]
+
+
+	//check suffix
+	if !strings.HasSuffix(inputFile, ".txt"){
+		fmt.Println(inputFile + " has to be a .txt file.")
+		os.Exit(1)
+	}
+
+	//check if data file exists
+	_, err := os.ReadFile(inputFile)
+	if err != nil {
+		fmt.Println(inputFile + " was not found.")
+		os.Exit(1)
+	}
+}
+
+func printUsage() {
+	fmt.Println("Usage: go run . data.txt")
+	os.Exit(1)
+}
