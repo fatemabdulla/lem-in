@@ -27,18 +27,19 @@ func ParseInput(args []string) {
 		fmt.Println(inputFile + " was not found.")
 		os.Exit(1)
 	}
-
+	//TODO: MAYBE -- check the input file for extra things like: AR - invalid syntax - missing things
 	//extract initail data like rooms - tunnels etc..
 	fetch(inputFile)
 }
 
 func fetch(inputFile string) {
 	//read line by line
-	//- Parse the number of ants (first line)
-	// - Identify ##start and ##end markers
-	// - Parse room definitions (name x y)
-	// - Parse tunnel connections (room1-room2)
-	// - Handle comments (lines starting with #)
+	// Parse the number of ants (first line)
+	// Identify ##start and ##end markers
+	// Parse room definitions (name x y)
+	// Parse tunnel connections (room1-room2)
+	// Handle comments (lines starting with #)
+
 }
 
 func printUsage() {
