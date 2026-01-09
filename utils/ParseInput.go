@@ -7,7 +7,7 @@ import (
 )
 
 func ParseInput(args []string) {
-	//fileExist := false 
+	//fileExist := false
 	// var inputFile string
 
 	if len(args) != 2 {
@@ -15,9 +15,8 @@ func ParseInput(args []string) {
 	}
 	inputFile := args[1]
 
-
 	//check suffix
-	if !strings.HasSuffix(inputFile, ".txt"){
+	if !strings.HasSuffix(inputFile, ".txt") {
 		fmt.Println(inputFile + " has to be a .txt file.")
 		os.Exit(1)
 	}
@@ -28,6 +27,18 @@ func ParseInput(args []string) {
 		fmt.Println(inputFile + " was not found.")
 		os.Exit(1)
 	}
+
+	//extract initail data like rooms - tunnels etc..
+	fetch(inputFile)
+}
+
+func fetch(inputFile string) {
+	//read line by line
+	//- Parse the number of ants (first line)
+	// - Identify ##start and ##end markers
+	// - Parse room definitions (name x y)
+	// - Parse tunnel connections (room1-room2)
+	// - Handle comments (lines starting with #)
 }
 
 func printUsage() {
