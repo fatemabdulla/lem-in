@@ -2,7 +2,10 @@ package utils
 
 import (
 	"fmt"
+	"log"
+	"main/models"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -33,8 +36,67 @@ func ParseInput(args []string) {
 }
 
 func fetch(inputFile string) {
-	//read line by line
-	// Parse the number of ants (first line)
+
+	content, err := os.ReadFile(inputFile)
+	if err != nil {
+		log.Fatal(err)
+	}
+	lines := strings.Split(string(content), "\n")
+
+	// to get # of ants -- first line of the file
+	var NumberOfAnts int
+	var convErr error
+
+	//for making sure no ##start & ##end are dupelicated
+	startExists := false
+	endExists := false
+
+	for i, line := range lines {
+		if i == 0 { // get # of ants
+			line = strings.TrimSpace(line)
+			NumberOfAnts, convErr = strconv.Atoi(line)
+			if convErr != nil || NumberOfAnts <= 0 || NumberOfAnts > 10000 {
+				fmt.Printf("ERROR: invalid ants count")
+				os.Exit(1)
+			}
+			fmt.Print(NumberOfAnts)
+		}
+		// mark/store rooms esp start and end
+		if strings.TrimSpace(line) == "##start" {
+			//nxtLine := lines[i+1]
+			startExists = true
+
+			// parse/store/read rooms data
+			if strings.Contains(line, " ") {
+
+				parts := strings.Fields(line)
+				if len(parts) != 3 {
+					fmt.Println("ERROR: Invalid Format! at line: ", line)
+				}
+
+				name := parts[0]
+
+				if strings.HasPrefix(name, "L") || strings.HasPrefix(name, "#") {
+					fmt.Println("ERROR: Invalid Format! at line: ", line)
+				}
+
+				x, err1 := strconv.Atoi(parts[1])
+				y, err2 := strconv.Atoi(parts[2])
+				if err1 != nil || err2 != nil {
+					fmt.Println("ERROR: Invalid Format! at line: ", line)
+				}
+
+				continue
+			}
+
+		}
+
+		if startExists == false || endExists == false {
+			fmt.Println("ERROR: start and end r not defined properly!!!")
+		}
+
+	}
+
 	// Identify ##start and ##end markers
 	// Parse room definitions (name x y)
 	// Parse tunnel connections (room1-room2)
