@@ -69,36 +69,34 @@ func fetch(inputFile string) {
 		if strings.TrimSpace(line) == "##start" {
 			//nxtLine := lines[i+1]
 			startExists = true
+		}
+		// parse/store/read rooms data
+		if strings.Contains(line, " ") {
 
-			// parse/store/read rooms data
-			if strings.Contains(line, " ") {
-
-				parts := strings.Fields(line)
-				if len(parts) != 3 {
-					fmt.Println("ERROR: Invalid Format! at line: ", line)
-				}
-
-				name := parts[0]
-
-				if strings.HasPrefix(name, "L") || strings.HasPrefix(name, "#") {
-					fmt.Println("ERROR: Invalid Format! at line: ", line)
-				}
-
-				x, errx := strconv.Atoi(parts[1])
-				y, erry := strconv.Atoi(parts[2])
-				if errx != nil || erry != nil {
-					fmt.Println("ERROR: Invalid Format! at line: ", line)
-				}
-
-				r := models.Room{
-					Name: name,
-					X:    x,
-					Y:    y,
-				}
-
-				rooms = append(rooms, r)
+			parts := strings.Fields(line)
+			if len(parts) != 3 {
+				fmt.Println("ERROR: Invalid Format! at line: ", line)
 			}
 
+			name := parts[0]
+
+			if strings.HasPrefix(name, "L") || strings.HasPrefix(name, "#") {
+				fmt.Println("ERROR: Invalid Format! at line: ", line)
+			}
+
+			x, errx := strconv.Atoi(parts[1])
+			y, erry := strconv.Atoi(parts[2])
+			if errx != nil || erry != nil {
+				fmt.Println("ERROR: Invalid Format! at line: ", line)
+			}
+
+			r := models.Room{
+				Name: name,
+				X:    x,
+				Y:    y,
+			}
+
+			rooms = append(rooms, r)
 		}
 
 		if startExists == false || endExists == false {
@@ -111,7 +109,7 @@ func fetch(inputFile string) {
 	// Parse room definitions (name x y)
 	// Parse tunnel connections (room1-room2)
 	// Handle comments (lines starting with #)
-
+	fmt.Println(rooms)
 }
 
 func printUsage() {
