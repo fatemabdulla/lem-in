@@ -9,6 +9,10 @@ import (
 	"strings"
 )
 
+// init the whole map for the rooms etc
+var res = models.Result{}
+var rooms = []models.Room{}
+
 func ParseInput(args []string) {
 	//fileExist := false
 	// var inputFile string
@@ -80,13 +84,19 @@ func fetch(inputFile string) {
 					fmt.Println("ERROR: Invalid Format! at line: ", line)
 				}
 
-				x, err1 := strconv.Atoi(parts[1])
-				y, err2 := strconv.Atoi(parts[2])
-				if err1 != nil || err2 != nil {
+				x, errx := strconv.Atoi(parts[1])
+				y, erry := strconv.Atoi(parts[2])
+				if errx != nil || erry != nil {
 					fmt.Println("ERROR: Invalid Format! at line: ", line)
 				}
 
-				continue
+				r := models.Room{
+					Name: name,
+					X:    x,
+					Y:    y,
+				}
+
+				rooms = append(rooms, r)
 			}
 
 		}

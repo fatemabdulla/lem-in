@@ -1,6 +1,6 @@
 package models
 
-type Result struct{
-	NumberOfAnts int 
-	rooms []Room
+type Result struct {
+	NumberOfAnts int
+	Rooms        []Room
 }
