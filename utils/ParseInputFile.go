@@ -10,11 +10,11 @@ import (
 )
 
 // init the whole map for the rooms etc
-var res = models.Result{}
+// take the pointer from main file
 var rooms = make(map[string]models.Room)
 var NumberOfAnts int
 
-func ParseInput(args []string) {
+func ParseInputFile(args []string, res *models.Result) {
 
 	if len(args) != 2 {
 		printUsage()
@@ -36,12 +36,11 @@ func ParseInput(args []string) {
 	//TODO: MAYBE -- check the input file for extra things like: AR - invalid syntax - missing things
 
 	//extract initail data like rooms - tunnels etc..
-	fetch(inputFile)
+	fetch(inputFile, res)
 }
 
-func fetch(inputFile string) {
+func fetch(inputFile string, res *models.Result) {
 	// flags:
-	//for making sure no ##start & ##end are dupelicated
 	startExists := false
 	endExists := false
 	connectionsSectionEntered := false
@@ -53,23 +52,23 @@ func fetch(inputFile string) {
 	lines := strings.Split(string(content), "\n")
 
 	for i, line := range lines {
+		line = strings.TrimSpace(line)
 		if i == 0 && startExists == false {
 			getNumberOfAnts(line)
 		}
 		if (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##")) || strings.TrimSpace(line) == "" {
-			continue
+			continue // to skip the following cases: #start
 		}
 		// mark/store rooms esp start and end
 		if strings.TrimSpace(line) == "##start" {
-			//nxtLine := lines[i+1]
 			if startExists {
 				fmt.Println("##start is declared twice in your input file.\nProvide better input file.")
 				os.Exit(1)
 			}
 			startExists = true
 		}
+
 		if strings.TrimSpace(line) == "##end" {
-			//nxtLine := lines[i+1]
 			if endExists {
 				fmt.Println("##end is declared twice in your input file.\nProvide better input file.")
 				os.Exit(1)
@@ -79,69 +78,20 @@ func fetch(inputFile string) {
 			}
 			endExists = true
 		}
+
 		// parse/store/read rooms data
 		if strings.Contains(line, " ") {
-
-			parts := strings.Fields(line)
-			if len(parts) != 3 {
-				fmt.Println("ERROR: Invalid Format at line: ", line)
-			}
-
-			name := parts[0]
-
-			if strings.HasPrefix(name, "L") || strings.HasPrefix(name, "#") {
-				fmt.Println("ERROR: Invalid Format! at line: ", line)
-			}
-
-			x, errx := strconv.Atoi(parts[1])
-			y, erry := strconv.Atoi(parts[2])
-			if errx != nil || erry != nil {
-				fmt.Println("ERROR: Invalid Format! at line: ", line)
-			}
-
-			r := models.Room{
-				Name: name,
-				X:    x,
-				Y:    y,
-			}
-			rooms[name] = r
-			//TODO: before adding it check if the room alr exitsts
-			//rooms = append(rooms, r)
+			ParseRoom(line)
 		}
 
-		if strings.Contains(line, "-") {
+		if strings.Contains(line, "-") { // AKA there is a connection line
 			connectionsSectionEntered = true
-
-			link := strings.Split(line, "-")
-			if len(link) != 2 {
-				fmt.Errorf("ERROR: invalid link format")
-			}
-
-			left := link[0]
-			right := link[1]
-
-			if left == right {
-				fmt.Errorf("ERROR: you cannot link the room to itself") // to avoid same room link
-			}
-
-			leftRoom, ok1 := rooms[left]
-			rightRoom, ok2 := rooms[right]
-			if !ok1 || !ok2 {
-				fmt.Errorf("ERROR: tunnel refers to unknown room")
-			}
-
-			for _, n := range leftRoom.Connections {
-				if n.Name == rightRoom.Name {
-					fmt.Errorf("ERROR: this tunnel already exists") // to avoid duplicate links
-				}
-			}
-
-			leftRoom.Connections = append(leftRoom.Connections, rightRoom)
-			rightRoom.Connections = append(rightRoom.Connections, leftRoom)
-
+			ParseConnections(line, res)
 		}
-
 	}
+
+
+	// evaluate flags
 	if startExists == false || endExists == false {
 		fmt.Println("ERROR: start and end are not defined properly!!!")
 	} else if connectionsSectionEntered == false {
@@ -152,7 +102,9 @@ func fetch(inputFile string) {
 	// Parse room definitions (name x y)
 	// Parse tunnel connections (room1-room2)
 	// Handle comments (lines starting with #)
-	fmt.Println(rooms)
+	res.Rooms = rooms
+
+	fmt.Println(res)
 }
 
 func getNumberOfAnts(line string) {
