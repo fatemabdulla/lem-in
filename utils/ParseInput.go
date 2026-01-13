@@ -11,8 +11,7 @@ import (
 
 // init the whole map for the rooms etc
 var res = models.Result{}
-var rooms = []models.Room{}
-
+var rooms = make(map[string]models.Room)
 var NumberOfAnts int
 
 func ParseInput(args []string) {
@@ -105,8 +104,9 @@ func fetch(inputFile string) {
 				X:    x,
 				Y:    y,
 			}
+			rooms[name] = r
 			//TODO: before adding it check if the room alr exitsts
-			rooms = append(rooms, r)
+			//rooms = append(rooms, r)
 		}
 
 		if strings.Contains(line, "-") {
@@ -124,21 +124,21 @@ func fetch(inputFile string) {
 				fmt.Errorf("ERROR: you cannot link the room to itself") // to avoid same room link
 			}
 
-			// leftRoom, ok1 := rooms[left]
-			// rightRoom, ok2 := rooms[right]
-			// if !ok1 || !ok2 {
-			// 	fmt.Errorf("ERROR: tunnel refers to unknown room")
-			// }
+			leftRoom, ok1 := rooms[left]
+			rightRoom, ok2 := rooms[right]
+			if !ok1 || !ok2 {
+				fmt.Errorf("ERROR: tunnel refers to unknown room")
+			}
 
-			// for _, n := range leftRoom.Neighbors {
-			// 	if n == right {
-			// 		fmt.Errorf("ERROR: this tunnel already exists") // to avoid duplicate links
-			// 	}
-			// }
+			for _, n := range leftRoom.Connections {
+				if n.Name == rightRoom.Name {
+					fmt.Errorf("ERROR: this tunnel already exists") // to avoid duplicate links
+				}
+			}
 
-			// leftRoom.Neighbors = append(leftRoom.Neighbors, right)
-			// rightRoom.Neighbors = append(rightRoom.Neighbors, left)
-			
+			leftRoom.Connections = append(leftRoom.Connections, rightRoom)
+			rightRoom.Connections = append(rightRoom.Connections, leftRoom)
+
 		}
 
 	}

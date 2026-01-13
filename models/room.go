@@ -8,5 +8,5 @@ type Room struct {
 	Name        string
 	X           int
 	Y           int
-	connections map[string]Room
+	Connections []Room
 }
