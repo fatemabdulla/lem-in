@@ -25,7 +25,7 @@ func ParseRoom(line string) {
 		fmt.Println("ERROR: Invalid Format! at line: ", line)
 	}
 
-	r := models.Room{
+	r := &models.Room{
 		Name: name,
 		X:    x,
 		Y:    y,

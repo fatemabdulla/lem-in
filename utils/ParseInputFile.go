@@ -9,9 +9,9 @@ import (
 	"strings"
 )
 
-// init the whole map for the rooms etc
-// take the pointer from main file
-var rooms = make(map[string]models.Room)
+// WHATS LEFT
+// parse tunnnel connections (room1-room2)
+var rooms = make(map[string]*models.Room)
 var NumberOfAnts int
 
 func ParseInputFile(args []string, res *models.Result) {
@@ -55,6 +55,9 @@ func fetch(inputFile string, res *models.Result) {
 		line = strings.TrimSpace(line)
 		if i == 0 && startExists == false {
 			getNumberOfAnts(line)
+			if NumberOfAnts > 0 {
+				res.NumberOfAnts = NumberOfAnts
+			}
 		}
 		if (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##")) || strings.TrimSpace(line) == "" {
 			continue // to skip the following cases: #start
@@ -90,23 +93,30 @@ func fetch(inputFile string, res *models.Result) {
 		}
 	}
 
-
 	// evaluate flags
 	if startExists == false || endExists == false {
 		fmt.Println("ERROR: start and end are not defined properly!!!")
+		os.Exit(1)
 	} else if connectionsSectionEntered == false {
 		fmt.Println("ERROR: Rooms provided don't contain any connections (neighbors).")
-
+		os.Exit(1)
 	}
-	// Identify ##start and ##end markers
-	// Parse room definitions (name x y)
-	// Parse tunnel connections (room1-room2)
-	// Handle comments (lines starting with #)
+
 	res.Rooms = rooms
-
-	fmt.Println(res)
+	//PrintResult(res)
 }
-
+func PrintResult(res *models.Result) {
+	fmt.Println("Number of Ants:", res.NumberOfAnts)
+	fmt.Println("Rooms:")
+	for name, room := range res.Rooms {
+		connections := []string{}
+		for _, conn := range room.Connections {
+			connections = append(connections, conn.Name)
+		}
+		fmt.Printf("%s (X: %d, Y: %d) -> Connections: %v\n",
+			name, room.X, room.Y, connections)
+	}
+}
 func getNumberOfAnts(line string) {
 	var convErr error
 	line = strings.TrimSpace(line)

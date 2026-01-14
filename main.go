@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"main/models"
 	"main/utils"
 	"os"
@@ -14,5 +13,5 @@ func main() {
 
 	utils.ParseInputFile(args, Result)
 
-	fmt.Println(Result)
+	utils.PrintResult(Result)
 }
