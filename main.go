@@ -20,7 +20,8 @@ func main() {
 		fmt.Println("ERROR: no path from start to end")
 		os.Exit(1)
 	}
-
+	utils.PrintGraph(res)
+	fmt.Println("\n\n")
 	//distribute ants
 	distribution := pathfinding.DistributeAnts(paths, res.NumberOfAnts)
 
