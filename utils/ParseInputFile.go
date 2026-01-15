@@ -9,8 +9,6 @@ import (
 	"strings"
 )
 
-// WHATS LEFT
-// parse tunnnel connections (room1-room2)
 var rooms = make(map[string]*models.Room)
 var NumberOfAnts int
 
@@ -35,7 +33,7 @@ func ParseInputFile(args []string, res *models.Result) {
 	}
 	//TODO: MAYBE -- check the input file for extra things like: AR - invalid syntax - missing things
 
-	//extract initail data like rooms - tunnels etc..
+	//fetch data
 	fetch(inputFile, res)
 }
 
@@ -43,6 +41,11 @@ func fetch(inputFile string, res *models.Result) {
 	// flags:
 	startExists := false
 	endExists := false
+
+	//these 2 vars r for setting start and end rooms
+	nextIsStart := false
+	nextIsEnd := false
+
 	connectionsSectionEntered := false
 
 	content, err := os.ReadFile(inputFile)
@@ -68,23 +71,34 @@ func fetch(inputFile string, res *models.Result) {
 				fmt.Println("##start is declared twice in your input file.\nProvide better input file.")
 				os.Exit(1)
 			}
-			startExists = true
+			nextIsStart = true
+			continue
 		}
 
+		// Mark next room as end
 		if strings.TrimSpace(line) == "##end" {
 			if endExists {
 				fmt.Println("##end is declared twice in your input file.\nProvide better input file.")
 				os.Exit(1)
-			} else if !startExists {
-				fmt.Println("##end was declared before the ##start in your input file.\nProvide better input file.")
-				os.Exit(1)
 			}
-			endExists = true
+			nextIsEnd = true
+			continue
 		}
 
 		// parse/store/read rooms data
-		if strings.Contains(line, " ") {
-			ParseRoom(line)
+		if strings.Contains(line, " ") && !strings.Contains(line, "-") {
+			roomName := ParseRoom(line)
+
+			if nextIsStart {
+				res.StartRoom = rooms[roomName]
+				startExists = true
+				nextIsStart = false
+			}
+			if nextIsEnd {
+				res.EndRoom = rooms[roomName]
+				endExists = true
+				nextIsEnd = false
+			}
 		}
 
 		if strings.Contains(line, "-") { // AKA there is a connection line
@@ -103,6 +117,8 @@ func fetch(inputFile string, res *models.Result) {
 	}
 
 	res.Rooms = rooms
+
+	BuildConnectionsList(res)
 	//PrintResult(res)
 }
 func PrintResult(res *models.Result) {

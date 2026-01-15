@@ -13,5 +13,5 @@ func main() {
 
 	utils.ParseInputFile(args, Result)
 
-	utils.PrintResult(Result)
+	utils.PrintGraph(Result) // delete later
 }
