@@ -1,17 +1,33 @@
 package main
 
 import (
+	"fmt"
+	pathfinding "main/BFS"
 	"main/models"
+
 	"main/utils"
 	"os"
 )
 
-var Result = &models.Result{}
-
 func main() {
-	args := os.Args[0:]
+	res := &models.Result{}
+	utils.ParseInputFile(os.Args, res)
 
-	utils.ParseInputFile(args, Result)
+	//find all paths
+	paths := pathfinding.FindAllPaths(res.StartRoom, res.EndRoom, res.Rooms)
 
-	utils.PrintGraph(Result) // delete later
+	if len(paths) == 0 {
+		fmt.Println("ERROR: no path from start to end")
+		os.Exit(1)
+	}
+
+	//distribute ants
+	distribution := pathfinding.DistributeAnts(paths, res.NumberOfAnts)
+
+	output := pathfinding.SimulateMovement(paths, distribution, res.NumberOfAnts)
+
+	// Print moves
+	for _, turn := range output {
+		fmt.Println(turn)
+	}
 }
