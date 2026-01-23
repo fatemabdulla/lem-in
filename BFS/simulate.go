@@ -14,27 +14,26 @@ func SimulateMovement(paths [][]string, distribution []int, numAnts int) []strin
 	allFinished := false
 
 	for {
-	turnMoves := simulateTurn(ants)
+		turnMoves := simulateTurn(ants)
 
-	if turnMoves == "" {
-		break 
-	}
+		if turnMoves == "" {
+			break
+		}
 
-	output = append(output, turnMoves)
+		output = append(output, turnMoves)
 
-	allFinished = true
-	for _, ant := range ants {
-		if !ant.Finished {
-			allFinished = false
+		allFinished = true
+		for _, ant := range ants {
+			if !ant.Finished {
+				allFinished = false
+				break
+			}
+		}
+
+		if allFinished {
 			break
 		}
 	}
-
-	if allFinished {
-		break
-	}
-}
-
 
 	return output
 }
@@ -104,7 +103,6 @@ func simulateTurn(ants []*models.Ant) string {
 
 	return strings.Join(moves, " ")
 }
-
 
 // getTunnelKey creates a unique key for a tunnel
 func getTunnelKey(room1, room2 string) string {
