@@ -7,7 +7,6 @@ func FindAllPaths(start, end *models.Room, rooms map[string]*models.Room) [][]st
 	var allPaths [][]string
 	usedRooms := make(map[string]bool)
 
-	// Keep finding paths until no more exist
 	for {
 		path := FindPathWithExclusions(start, end, rooms, usedRooms)
 		if path == nil {
@@ -16,7 +15,7 @@ func FindAllPaths(start, end *models.Room, rooms map[string]*models.Room) [][]st
 
 		allPaths = append(allPaths, path)
 
-		// Mark intermediate rooms as used (not start/end)
+		// Mark intermediate rooms as used (optional for disjoint paths)
 		for i := 1; i < len(path)-1; i++ {
 			usedRooms[path[i]] = true
 		}
@@ -33,8 +32,6 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 	}
 
 	queue := []QueueItem{{RoomName: start.Name, Path: []string{start.Name}}}
-	visited := make(map[string]bool)
-	visited[start.Name] = true
 
 	for len(queue) > 0 {
 		current := queue[0]
@@ -47,14 +44,18 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 		room := rooms[current.RoomName]
 
 		for _, neighbor := range room.Connections {
-			// Skip if visited or excluded (unless it's the end room)
-			if visited[neighbor.Name] || (excluded[neighbor.Name] && neighbor.Name != end.Name) {
+			// Skip if this neighbor is "used" in disjoint path mode, unless it's the end
+			if excluded[neighbor.Name] && neighbor.Name != end.Name {
 				continue
 			}
 
-			visited[neighbor.Name] = true
-			newPath := make([]string, len(current.Path))
-			copy(newPath, current.Path)
+			// Skip if neighbor already exists in this path to avoid cycles
+			if contains(current.Path, neighbor.Name) {
+				continue
+			}
+
+			// Create a new path including this neighbor
+			newPath := append([]string{}, current.Path...)
 			newPath = append(newPath, neighbor.Name)
 
 			queue = append(queue, QueueItem{
@@ -65,4 +66,14 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 	}
 
 	return nil
+}
+
+// Helper to check if a slice contains a string
+func contains(slice []string, val string) bool {
+	for _, s := range slice {
+		if s == val {
+			return true
+		}
+	}
+	return false
 }

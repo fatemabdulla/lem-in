@@ -13,7 +13,7 @@ var rooms = make(map[string]*models.Room)
 var NumberOfAnts int
 
 func ParseInputFile(args []string, res *models.Result) {
-
+	rooms = make(map[string]*models.Room)
 	if len(args) != 2 {
 		printUsage()
 	}

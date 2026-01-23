@@ -13,22 +13,28 @@ func SimulateMovement(paths [][]string, distribution []int, numAnts int) []strin
 	var output []string
 	allFinished := false
 
-	for !allFinished {
-		turnMoves := simulateTurn(ants)
+	for {
+	turnMoves := simulateTurn(ants)
 
-		if len(turnMoves) > 0 {
-			output = append(output, turnMoves)
-		}
+	if turnMoves == "" {
+		break 
+	}
 
-		// Check if all ants finished
-		allFinished = true
-		for _, ant := range ants {
-			if !ant.Finished {
-				allFinished = false
-				break
-			}
+	output = append(output, turnMoves)
+
+	allFinished = true
+	for _, ant := range ants {
+		if !ant.Finished {
+			allFinished = false
+			break
 		}
 	}
+
+	if allFinished {
+		break
+	}
+}
+
 
 	return output
 }
@@ -59,7 +65,6 @@ func simulateTurn(ants []*models.Ant) string {
 	usedTunnels := make(map[string]bool)
 	var moves []string
 
-	// Move ants (iterate backwards to prioritize ants closer to end)
 	for i := len(ants) - 1; i >= 0; i-- {
 		ant := ants[i]
 
@@ -67,29 +72,31 @@ func simulateTurn(ants []*models.Ant) string {
 			continue
 		}
 
-		// Try to move ant to next room
 		nextPos := ant.Position + 1
-
 		if nextPos >= len(ant.Path) {
 			continue
 		}
 
-		currentRoom := ant.Path[ant.Position]
-		nextRoom := ant.Path[nextPos]
-		tunnel := getTunnelKey(currentRoom, nextRoom)
+		current := ant.Path[ant.Position]
+		next := ant.Path[nextPos]
+		tunnel := getTunnelKey(current, next)
 
-		// Check if move is valid
-		if !occupiedRooms[nextRoom] && !usedTunnels[tunnel] {
-			// Move ant
+		isFromStart := ant.Position == 0
+		isEnd := nextPos == len(ant.Path)-1
+
+		if !usedTunnels[tunnel] &&
+			(isFromStart || isEnd || !occupiedRooms[next]) {
+
 			ant.Position = nextPos
-			occupiedRooms[nextRoom] = true
 			usedTunnels[tunnel] = true
 
-			// Record move
-			moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, nextRoom))
+			if !isEnd {
+				occupiedRooms[next] = true
+			}
 
-			// Check if ant reached end
-			if nextPos == len(ant.Path)-1 {
+			moves = append(moves, fmt.Sprintf("L%d-%s", ant.ID, next))
+
+			if isEnd {
 				ant.Finished = true
 			}
 		}
@@ -97,6 +104,7 @@ func simulateTurn(ants []*models.Ant) string {
 
 	return strings.Join(moves, " ")
 }
+
 
 // getTunnelKey creates a unique key for a tunnel
 func getTunnelKey(room1, room2 string) string {

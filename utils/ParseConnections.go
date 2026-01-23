@@ -3,6 +3,7 @@ package utils
 import (
 	"fmt"
 	"main/models"
+	"os"
 	"strings"
 )
 
@@ -31,8 +32,8 @@ func ParseConnections(line string, Result *models.Result) {
 	// check for duplicates
 	for _, n := range leftRoom.Connections {
 		if n.Name == rightRoom.Name {
-			fmt.Println(fmt.Printf("ERROR: %q this tunnel already exists.", n.Name))
-			return
+			fmt.Printf("ERROR: tunnel %s-%s already exists\n", left, right)
+			os.Exit(1)
 		}
 	}
 	leftRoom.Connections = append(leftRoom.Connections, rightRoom)
