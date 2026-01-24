@@ -3,53 +3,6 @@
 
 ## Project Logic
 lem-in is a Go program that replicates an ant farm digitally. The goal is to move all ants from the start room to the end room in the minimum amount of turns following strict movement rules.
-
-## Requirements
-- Go 1.20+
-
-## Input Format
-- The first non-comment line must be a positive integer
-- Define each room with the format:
-``` bash
-room_name x y
-```
-- Links (such as start-A) define a connection between two rooms
-
-Example input:
-```
-4
-##start
-0 0 3
-2 2 5
-3 4 0
-##end
-1 8 3
-0-2
-2-3
-3-1
-```
-
-## Output Format
-L<ant_number>-<room_name>
-
-Example:
-```
-L1-2
-L1-3 L2-2
-L1-1 L2-3 L3-2
-L2-1 L3-3 L4-2
-L3-1 L4-3
-L4-1
-```
-
-## Usage
-To use the program, run:
-
-```bash
-go run . <filename.txt>
-```
-
-
 ### Pathfinding - Detailed Explanation
 Pathfinding is about finding the optimal way to move all ants from START to END in the minimum number of turns.
 
@@ -96,3 +49,48 @@ Visit all neighbors
 Track the path taken to reach each room
 Stop when you reach END room
 Repeat to find alternative paths
+
+## Requirements
+- Go 1.20+
+
+## Input Format
+- The first non-comment line must be a positive integer
+- Define each room with the format:
+``` bash
+room_name x y
+```
+- Links (such as start-A) define a connection between two rooms
+
+Example input:
+```
+4
+##start
+0 0 3
+2 2 5
+3 4 0
+##end
+1 8 3
+0-2
+2-3
+3-1
+```
+
+## Output Format
+L<ant_number>-<room_name>
+
+Example:
+```
+L1-2
+L1-3 L2-2
+L1-1 L2-3 L3-2
+L2-1 L3-3 L4-2
+L3-1 L4-3
+L4-1
+```
+
+## Usage
+To use the program, run:
+
+```bash
+go run . <filename.txt>
+```
