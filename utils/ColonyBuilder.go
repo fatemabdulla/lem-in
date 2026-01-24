@@ -8,12 +8,10 @@ import (
 func BuildConnectionsList(res *models.Result) {
 	res.ConnectionsList = make(map[string][]string)
 
-	// Initialize adjacency list for all rooms
 	for roomName := range res.Rooms {
 		res.ConnectionsList[roomName] = []string{}
 	}
 
-	// Build adjacency list from connections
 	for roomName, room := range res.Rooms {
 		for _, neighbor := range room.Connections {
 			res.ConnectionsList[roomName] = append(res.ConnectionsList[roomName], neighbor.Name)

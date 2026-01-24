@@ -19,34 +19,27 @@ func ParseInputFile(args []string, res *models.Result) {
 	}
 	inputFile := args[1]
 
-	//check suffix
 	if !strings.HasSuffix(inputFile, ".txt") {
 		fmt.Println(inputFile + " has to be a .txt file.")
 		os.Exit(1)
 	}
 
-	//check if file exists
 	_, err := os.ReadFile(inputFile)
 	if err != nil {
 		fmt.Println(inputFile + " was not found.")
 		os.Exit(1)
 	}
-	//TODO: MAYBE -- check the input file for extra things like: AR - invalid syntax - missing things
-
-	//fetch data
 	fetch(inputFile, res)
 }
 
 func fetch(inputFile string, res *models.Result) {
-	// flags:
 	startExists := false
 	endExists := false
-
-	//these 2 vars r for setting start and end rooms
 	nextIsStart := false
 	nextIsEnd := false
-
 	connectionsSectionEntered := false
+	roomsSectionEnded := false
+	antsRead := false
 
 	content, err := os.ReadFile(inputFile)
 	if err != nil {
@@ -54,39 +47,50 @@ func fetch(inputFile string, res *models.Result) {
 	}
 	lines := strings.Split(string(content), "\n")
 
-	for i, line := range lines {
+	for _, line := range lines {
 		line = strings.TrimSpace(line)
-		if i == 0 && startExists == false {
+
+		if line == "" {
+			continue
+		}
+
+		if strings.HasPrefix(line, "#") &&
+			line != "##start" &&
+			line != "##end" {
+			continue
+		}
+
+		if !antsRead {
 			getNumberOfAnts(line)
-			if NumberOfAnts > 0 {
-				res.NumberOfAnts = NumberOfAnts
-			}
+			res.NumberOfAnts = NumberOfAnts
+			antsRead = true
+			continue
 		}
-		if (strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "##")) || strings.TrimSpace(line) == "" {
-			continue // to skip the following cases: #start
-		}
-		// mark/store rooms esp start and end
-		if strings.TrimSpace(line) == "##start" {
+
+		if line == "##start" {
 			if startExists {
-				fmt.Println("##start is declared twice in your input file.\nProvide better input file.")
+				fmt.Println("ERROR: ##start declared twice")
 				os.Exit(1)
 			}
 			nextIsStart = true
 			continue
 		}
 
-		// Mark next room as end
-		if strings.TrimSpace(line) == "##end" {
+		if line == "##end" {
 			if endExists {
-				fmt.Println("##end is declared twice in your input file.\nProvide better input file.")
+				fmt.Println("ERROR: ##end declared twice")
 				os.Exit(1)
 			}
 			nextIsEnd = true
 			continue
 		}
 
-		// parse/store/read rooms data
 		if strings.Contains(line, " ") && !strings.Contains(line, "-") {
+			if roomsSectionEnded {
+				fmt.Println("ERROR: room declared after links")
+				os.Exit(1)
+			}
+
 			roomName := ParseRoom(line)
 
 			if nextIsStart {
@@ -99,28 +103,41 @@ func fetch(inputFile string, res *models.Result) {
 				endExists = true
 				nextIsEnd = false
 			}
+			continue
 		}
 
-		if strings.Contains(line, "-") { // AKA there is a connection line
+		if strings.Contains(line, "-") {
+			if nextIsStart || nextIsEnd {
+				fmt.Println("ERROR: ##start or ##end not followed by a room")
+				os.Exit(1)
+			}
 			connectionsSectionEntered = true
+			roomsSectionEnded = true
 			ParseConnections(line, res)
+			continue
 		}
+
+		fmt.Println("ERROR: invalid data format")
+		os.Exit(1)
 	}
 
-	// evaluate flags
-	if startExists == false || endExists == false {
-		fmt.Println("ERROR: start and end are not defined properly!!!")
+	if !antsRead {
+		fmt.Println("ERROR: missing ants count")
 		os.Exit(1)
-	} else if connectionsSectionEntered == false {
-		fmt.Println("ERROR: Rooms provided don't contain any connections (neighbors).")
+	}
+	if !startExists || !endExists {
+		fmt.Println("ERROR: start or end room missing")
+		os.Exit(1)
+	}
+	if !connectionsSectionEntered {
+		fmt.Println("ERROR: no connections found")
 		os.Exit(1)
 	}
 
 	res.Rooms = rooms
-
 	BuildConnectionsList(res)
-	//PrintResult(res)
 }
+
 func PrintResult(res *models.Result) {
 	fmt.Println("Number of Ants:", res.NumberOfAnts)
 	fmt.Println("Rooms:")

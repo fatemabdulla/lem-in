@@ -1,6 +1,5 @@
 package pathfinding
 
-// DistributeAnts distributes ants across paths optimally
 func DistributeAnts(paths [][]string, numAnts int) []int {
 	if len(paths) == 0 {
 		return nil
@@ -8,7 +7,6 @@ func DistributeAnts(paths [][]string, numAnts int) []int {
 
 	distribution := make([]int, len(paths))
 
-	// Greedy approach: assign ants one by one to path that finishes earliest
 	for ant := 0; ant < numAnts; ant++ {
 		bestPath := 0
 		bestTime := calculateFinishTime(paths[0], distribution[0]+1)
@@ -27,7 +25,6 @@ func DistributeAnts(paths [][]string, numAnts int) []int {
 	return distribution
 }
 
-// calculateFinishTime calculates when the last ant on this path will arrive
 func calculateFinishTime(path []string, numAnts int) int {
 	if numAnts == 0 {
 		return 0
@@ -36,7 +33,6 @@ func calculateFinishTime(path []string, numAnts int) int {
 	return pathLength + numAnts - 1
 }
 
-// CalculateTotalTurns calculates total turns for a distribution
 func CalculateTotalTurns(paths [][]string, distribution []int) int {
 	maxTurns := 0
 

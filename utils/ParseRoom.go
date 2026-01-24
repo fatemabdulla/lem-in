@@ -22,7 +22,6 @@ func ParseRoom(line string) string {
 		os.Exit(1)
 	}
 
-	// Check for duplicate room
 	if _, exists := rooms[name]; exists {
 		fmt.Println("ERROR: Duplicate room:", name)
 		os.Exit(1)

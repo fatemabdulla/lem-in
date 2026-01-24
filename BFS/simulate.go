@@ -6,7 +6,6 @@ import (
 	"strings"
 )
 
-// SimulateMovement simulates ants moving through the colony
 func SimulateMovement(paths [][]string, distribution []int, numAnts int) []string {
 	ants := createAnts(paths, distribution, numAnts)
 
@@ -38,7 +37,6 @@ func SimulateMovement(paths [][]string, distribution []int, numAnts int) []strin
 	return output
 }
 
-// createAnts assigns ants to their paths
 func createAnts(paths [][]string, distribution []int, numAnts int) []*models.Ant {
 	ants := make([]*models.Ant, numAnts)
 	antID := 1
@@ -58,7 +56,6 @@ func createAnts(paths [][]string, distribution []int, numAnts int) []*models.Ant
 	return ants
 }
 
-// simulateTurn simulates one turn of movement
 func simulateTurn(ants []*models.Ant) string {
 	occupiedRooms := make(map[string]bool)
 	usedTunnels := make(map[string]bool)
@@ -104,7 +101,6 @@ func simulateTurn(ants []*models.Ant) string {
 	return strings.Join(moves, " ")
 }
 
-// getTunnelKey creates a unique key for a tunnel
 func getTunnelKey(room1, room2 string) string {
 	if room1 < room2 {
 		return room1 + "-" + room2

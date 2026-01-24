@@ -29,7 +29,6 @@ func ParseConnections(line string, Result *models.Result) {
 		return
 	}
 
-	// check for duplicates
 	for _, n := range leftRoom.Connections {
 		if n.Name == rightRoom.Name {
 			fmt.Printf("ERROR: tunnel %s-%s already exists\n", left, right)

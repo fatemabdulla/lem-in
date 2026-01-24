@@ -48,17 +48,14 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 		room := rooms[current.RoomName]
 
 		for _, neighbor := range room.Connections {
-			// Skip if this neighbor is "used" in disjoint path mode, unless it's the end
 			if excluded[neighbor.Name] && neighbor.Name != end.Name {
 				continue
 			}
 
-			// Skip if neighbor already exists in this path to avoid cycles
 			if contains(current.Path, neighbor.Name) {
 				continue
 			}
 
-			// Create a new path including this neighbor
 			newPath := append([]string{}, current.Path...)
 			newPath = append(newPath, neighbor.Name)
 
@@ -72,7 +69,6 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 	return nil
 }
 
-// Helper to check if a slice contains a string
 func contains(slice []string, val string) bool {
 	for _, s := range slice {
 		if s == val {
