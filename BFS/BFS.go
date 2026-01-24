@@ -15,7 +15,10 @@ func FindAllPaths(start, end *models.Room, rooms map[string]*models.Room) [][]st
 
 		allPaths = append(allPaths, path)
 
-		// Mark intermediate rooms as used (optional for disjoint paths)
+		if len(path) == 2 {
+			break
+		}
+
 		for i := 1; i < len(path)-1; i++ {
 			usedRooms[path[i]] = true
 		}
@@ -23,6 +26,7 @@ func FindAllPaths(start, end *models.Room, rooms map[string]*models.Room) [][]st
 
 	return allPaths
 }
+
 
 // FindPathWithExclusions finds a path avoiding certain rooms using BFS
 func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Room, excluded map[string]bool) []string {
