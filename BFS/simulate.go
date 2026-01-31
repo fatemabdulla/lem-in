@@ -61,7 +61,8 @@ func simulateTurn(ants []*models.Ant) string {
 	usedTunnels := make(map[string]bool)
 	var moves []string
 
-	for i := len(ants) - 1; i >= 0; i-- {
+	// Changed: iterate forward through ants (from ant 1 to ant N)
+	for i := 0; i < len(ants); i++ {
 		ant := ants[i]
 
 		if ant.Finished {
