@@ -1,5 +1,6 @@
 ## copy paste these commands in the terminal for testing.
 
+go run . test-files/example00.txt
 go run . test-files/example01.txt
 go run . test-files/example02.txt
 go run . test-files/example03.txt

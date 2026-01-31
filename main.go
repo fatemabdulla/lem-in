@@ -13,6 +13,9 @@ func main() {
 	res := &models.Result{}
 	utils.ParseInputFile(os.Args, res)
 
+	// print input file
+	utils.PrintFile(os.Args[1])
+
 	//find all paths
 	paths := pathfinding.FindAllPaths(res.StartRoom, res.EndRoom, res.Rooms)
 
