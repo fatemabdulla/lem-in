@@ -30,9 +30,10 @@ func PrintGraph(res *models.Result) {
 	fmt.Println("Adjacency List:")
 	for roomName, neighbors := range res.ConnectionsList {
 		marker := ""
-		if roomName == res.StartRoom.Name {
+		switch roomName {
+		case res.StartRoom.Name:
 			marker = " (START)"
-		} else if roomName == res.EndRoom.Name {
+		case res.EndRoom.Name:
 			marker = " (END)"
 		}
 		fmt.Printf("%s%s -> %v\n", roomName, marker, neighbors)
