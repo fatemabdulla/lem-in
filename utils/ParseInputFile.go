@@ -155,7 +155,7 @@ func getNumberOfAnts(line string) {
 	line = strings.TrimSpace(line)
 	NumberOfAnts, convErr = strconv.Atoi(line)
 	if convErr != nil || NumberOfAnts <= 0 || NumberOfAnts > 10000 {
-		fmt.Printf("ERROR: invalid ants count.")
+		fmt.Println("ERROR: invalid ants count.")
 		os.Exit(1)
 	}
 
