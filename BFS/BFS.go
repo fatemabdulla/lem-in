@@ -181,11 +181,4 @@ func FindPathWithExclusions(start, end *models.Room, rooms map[string]*models.Ro
 	return findShortestPath(start, end, rooms, excluded)
 }
 
-func contains(slice []string, val string) bool {
-	for _, s := range slice {
-		if s == val {
-			return true
-		}
-	}
-	return false
-}
+

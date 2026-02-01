@@ -17,7 +17,7 @@ func main() {
 	utils.PrintFile(os.Args[1])
 
 	//find all paths
-	paths := pathfinding.FindAllPaths(res.StartRoom, res.EndRoom, res.Rooms)
+	paths := pathfinding.FindBestPathsHybrid(res.StartRoom, res.EndRoom, res.Rooms)
 
 	if len(paths) == 0 {
 		fmt.Println("ERROR: no path from start to end")
